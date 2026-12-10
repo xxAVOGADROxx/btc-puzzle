@@ -51,3 +51,23 @@ después.
 - [x] `parMap rpar` crea 2 chispas por tarea; `parMap rseq` crea 1.
 - [ ] Probar `parListChunk` con tareas diminutas.
 - [ ] Probar ThreadScope (`+RTS -l`).
+
+## 2026-12-10: primer programa en la GPU
+
+**Lo que hice**
+
+- `~/code/cuda` con `Makefile` (nvcc `-arch=sm_89`) y `compile_flags.txt` para clangd.
+- `01_hola.cu`: 2 bloques × 4 hilos, cada hilo imprime su número global. Funcionó.
+
+**Lo que entendí**
+
+- Una chispa de Haskell no es un hilo: es una tarea pendiente que toman los hilos del runtime.
+- Mi programa de Haskell solo usó la CPU.
+- Mi GPU: 56 SM × 128 = 7168 núcleos, warps de 32, máx. 1024 hilos por bloque,
+  1536 hilos activos por SM. 1024 por bloque da solo 67 % de ocupación; 256 da 100 %.
+
+**Dudas / pendiente**
+
+- [ ] `02_suma_vectores.cu` con la guarda `if (i < n)`.
+- [ ] Probar `<<<1, 64>>>` para ver los dos warps, y `<<<1, 2048>>>` con `cudaGetLastError`.
+- [ ] Leer PMPP caps. 2–4.

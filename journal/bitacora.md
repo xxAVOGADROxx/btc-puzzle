@@ -29,3 +29,24 @@ después.
 - [ ] Implementar el canguro de Pollard.
 - [ ] ¿Cuánto da la simetría $\pm$ en el Walker?
 - [ ] Leer Corbellini parte 3 y 4.
+
+## 2026-12-10: paralelismo en Haskell
+
+**Lo que hice**
+
+- `parMap rpar fib` en `~/code/haskell/parallel`, midiendo con `+RTS -N1` vs `-N12 -s`.
+- Arreglé el `cannot find -lgmp` instalando `libgmp-dev`.
+
+**Lo que entendí**
+
+- Mismo resultado en paralelo es lo correcto: el paralelismo solo cambia el tiempo.
+- `SPARKS: 0` = no corrió nada en paralelo. Comparar el *mismo* programa con `-N1` y `-N12`.
+- Con `Integer`: 4,2 GB de basura y el GC frenando a los 12 núcleos → más lento.
+- Con `Int` y 24 tareas iguales: cálculo 6,7× más rápido (0,128 s → 0,019 s).
+- Medir con el binario (`$(cabal list-bin ...)`), no con `cabal run`.
+
+**Dudas / pendiente**
+
+- [ ] Repetir con `fib 38` para ver si se acerca a 10×.
+- [ ] Probar `parListChunk` con tareas diminutas.
+- [ ] Probar ThreadScope (`+RTS -l`).

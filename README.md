@@ -21,6 +21,7 @@ secp256k1, las direcciones y una "lotería" que busca la clave del puzzle **#71*
 | 5 | [De clave a dirección: hashes y huellas](journal/05-de-clave-a-direccion.md) | `05_direccion` |
 | 6 | [La lotería: motor, probabilidades y riesgos](journal/06-la-loteria.md) | `06_coste_por_clave` |
 | 7 | [Paralelismo en la CPU: muchos hilos a la vez](journal/07-paralelismo-cpu.md) | `07_paralelismo` |
+| 8 | [Paralelismo en Haskell: los tres enemigos](journal/08-paralelismo-haskell.md) | `~/code/haskell/parallel` |
 | — | [Bitácora personal](journal/bitacora.md) | |
 
 Cada ejemplo se ejecuta con:

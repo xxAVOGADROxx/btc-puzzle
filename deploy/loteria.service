@@ -1,0 +1,19 @@
+# Servicio de usuario de systemd: la lotería del puzzle #71 con la prioridad más baja posible.
+# Lo instala deploy/install.sh en ~/.config/systemd/user/.
+[Unit]
+Description=Lotería del Bitcoin puzzle #71 (prioridad mínima)
+
+[Service]
+# 12 hilos = los núcleos físicos del Ryzen 9 9900X. Da ~44 M/s (vs ~72 con 24), o sea ~62%,
+# pero bastante menos calor y deja la otra mitad de la CPU libre para Windows.
+ExecStart=%h/.cargo/bin/loteria --puzzle 71 --threads 12
+# Todos los hilos lógicos:  ExecStart=%h/.cargo/bin/loteria --puzzle 71
+Nice=19
+CPUSchedulingPolicy=idle
+IOSchedulingClass=idle
+# Si encuentra la clave sale con código 0 y NO se reinicia; si se cae, sí.
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=default.target

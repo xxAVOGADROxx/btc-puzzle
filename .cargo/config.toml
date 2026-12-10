@@ -1,0 +1,4 @@
+# Compila para *este* CPU: habilita mulx/adx/bmi2/avx2/sha-ni del Ryzen.
+# El binario resultante puede no funcionar en otra máquina más vieja.
+[build]
+rustflags = ["-C", "target-cpu=native"]

@@ -1,0 +1,19 @@
+[package]
+name = "btc-puzzle"
+version = "0.1.0"
+edition = "2024"
+description = "Diario + lotería del Bitcoin puzzle de 2015: secp256k1 desde cero en Rust"
+license = "MIT"
+
+[dependencies]
+sha2 = "0.10"      # SHA-256 (usa las instrucciones SHA-NI del CPU si existen)
+ripemd = "0.1"     # RIPEMD-160
+
+[dev-dependencies]
+k256 = "0.13"      # implementación de referencia, sólo para comprobar la nuestra en los tests
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"

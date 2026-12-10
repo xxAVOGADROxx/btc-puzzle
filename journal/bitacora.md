@@ -47,6 +47,7 @@ después.
 
 **Dudas / pendiente**
 
-- [ ] Repetir con `fib 38` para ver si se acerca a 10×.
+- [x] Repetir con `fib 38`: **8,1×** con 12 núcleos (2,270 s → 0,280 s). Falta el 12× por el turbo y las 2 rondas.
+- [x] `parMap rpar` crea 2 chispas por tarea; `parMap rseq` crea 1.
 - [ ] Probar `parListChunk` con tareas diminutas.
 - [ ] Probar ThreadScope (`+RTS -l`).

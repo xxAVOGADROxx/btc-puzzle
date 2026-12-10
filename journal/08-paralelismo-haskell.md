@@ -190,7 +190,7 @@ Por fin:
 
 ¿Por qué 6,7× y no 12×? Porque 0,13 s de trabajo es aún poco para repartir y porque
 24 tareas entre 12 núcleos son 2 rondas, sin margen para compensar a un núcleo que tarde
-más. Con `fib 38` en vez de `fib 32` (unas 18 veces más trabajo), el reparto se acerca a 10×.
+más. Con más trabajo el reparto mejora: lo vemos en el experimento 5.
 
 ### ¿Por qué 48 chispas si hay 24 tareas?
 
@@ -209,6 +209,51 @@ Comprobado con el mismo programa:
 La forma idiomática es `parMap rseq` (evalúa hasta el primer constructor: suficiente para
 un `Int`) o `parMap rdeepseq` (evalúa todo, necesario para listas, árboles o tuplas).
 La chispa sobrante es barata y aquí no cambia el tiempo, pero es trabajo inútil.
+
+### Experimento 5: trabajo de verdad (`fib 38`, `parMap rseq`)
+
+Cambios: `replicate 24 38` (unas 18 veces más trabajo que `fib 32`) y `parMap rseq`
+(una chispa por tarea, ver arriba). Resultado: 24 × `fib 38` = 24 × 39 088 169 = 938 116 056 ✓.
+
+| | -N1 | -N12 |
+|---|---:|---:|
+| bytes allocated | 143 KB | 295 KB |
+| SPARKS | 24 (0 converted, 24 fizzled) | 24 (**23 converted**, 1 fizzled) |
+| MUT time (CPU sumada) | 2,209 s | 2,624 s |
+| MUT elapsed | 2,268 s | **0,269 s** |
+| Total elapsed | 2,270 s | **0,280 s** |
+| GC | 0,000 s | 0,000 s |
+
+- **Aceleración: 8,4× en el cálculo, 8,1× en total.** Ahora el arranque fijo (~0,01 s)
+  es despreciable frente a 0,27 s de trabajo: la granularidad ya no estorba.
+- **Basura y GC: cero.** Con `Int`, la memoria ya no es un enemigo.
+- **Chispas: exactamente 24**, y 23 las tomaron otros núcleos. La que quedó "fizzled"
+  la hizo el hilo principal, que también trabaja.
+
+¿Por qué 8,4× y no 12×? Dos razones que se ven en la tabla:
+
+1. **El turbo baja con todos los núcleos encendidos.** La CPU sumada sube de 2,209 s a
+   2,624 s: cada `fib 38` tardó ~0,092 s con un núcleo y ~0,109 s con doce (+19 %). Con un
+   solo núcleo activo, el Ryzen sube ese núcleo a su frecuencia máxima; con doce,
+   reparte la potencia y el calor, y todos van algo más lentos. Ningún código lo evita.
+2. **Rondas enteras.** 24 tareas / 12 núcleos = 2 rondas. Lo ideal sería
+   2 × 0,109 = 0,219 s; se midió 0,269 s. La diferencia son núcleos que acaban antes y
+   esperan al último de su ronda (un poco de **balance** otra vez).
+
+Un dato bonito: $2{,}624 / 0{,}269 \approx 9{,}75$. De media hubo casi **10 núcleos
+calculando a la vez**; en el experimento 2 eran ~2.
+
+#### Los cinco experimentos juntos
+
+| # | Programa | -N1 | -N12 | Aceleración | Enemigo |
+|---|---|---:|---:|---:|---|
+| 1 | `map`, `Integer` | 0,560 s | 1,460 s | 0,4× | coordinación (GC paralelo) |
+| 2 | `parMap`, `Integer`, `[30..38]` | 0,540 s | 0,620 s | 0,9× | memoria + balance |
+| 3 | `Int`, 24 × `fib 32`, `cabal run -A64m` | 0,153 s | 0,543 s | 0,3× | granularidad (arranque) |
+| 4 | `Int`, 24 × `fib 32`, binario | 0,130 s | 0,030 s | 4,3× | granularidad (algo) |
+| 5 | `Int`, 24 × `fib 38`, `rseq` | 2,270 s | 0,280 s | **8,1×** | turbo + rondas |
+
+(Experimento 3 medido con `time`, el resto con el `Total elapsed` de `-s`.)
 
 ---
 

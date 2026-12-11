@@ -1,0 +1,5 @@
+-xcuda
+--cuda-path=/usr/lib/cuda
+--cuda-gpu-arch=sm_89
+-std=c++17
+-Wall

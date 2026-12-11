@@ -2,3 +2,8 @@
 *.state
 *ENCONTRADA*
 /build
+
+# binarios compilados de los ejemplos CUDA (no tienen extensión)
+cuda/0*
+!cuda/*.cu
+!cuda/*.cuh
